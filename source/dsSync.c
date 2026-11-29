@@ -16,7 +16,7 @@ typedef struct
     int cap;
 } BufferSink;
 
-void appendToBuffer(const char *data, int len, void *userData);
+int appendToBuffer(const char *data, int len, void *userData);
 int getSaves();
 int getLocalSaves();
 
@@ -100,7 +100,7 @@ int getLocalSaves()
 }
 
 
-void appendToBuffer(const char *data, int len, void *userData)
+int appendToBuffer(const char *data, int len, void *userData)
 {
     BufferSink *sink = (BufferSink *)userData;
     if (sink->pos + len < sink->cap)
@@ -111,8 +111,10 @@ void appendToBuffer(const char *data, int len, void *userData)
     } else
     {
         iprintf("Buffer overflow\n");
+        return -1;
     }
 
+    return 0;
 }
 
 int getSaves()
@@ -130,7 +132,11 @@ int getSaves()
     static char listBuf[2096];
     BufferSink sink = {listBuf, 0, sizeof(listBuf)};
     ResponseInfo info;
-    conn_recv(&info, appendToBuffer, &sink);
+    if (conn_recv(&info, appendToBuffer, &sink) == -1)
+    {
+        iprintf("Error receiving response from server\n");
+        return -1;
+    }
 
 
     DynArray arrStruct = initDynArray(5);

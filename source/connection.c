@@ -8,7 +8,7 @@
 connection_t g_conn = { .sockfd =  -1, .state = CONN_DOWN };
 
 
-
+// CONNECTION SETUP
 
 int conn_ensure_ready(void)
 {
@@ -60,6 +60,8 @@ void conn_close(void)
     g_conn.state = CONN_DOWN;
     iprintf("Closed connection\n");
 }
+
+// SENDING AND RECEIVING DATA
 
 int conn_send(const void* data, size_t len)
 {
@@ -119,7 +121,7 @@ int conn_recv(ResponseInfo *info, BodyChunkHandler handler, void *userData)
     int alreadyRecvd = headerLen - (bodyStart - headerBuffer);
     if (alreadyRecvd > 0)
     {
-        handler(bodyStart, alreadyRecvd, userData);
+       if (handler(bodyStart, alreadyRecvd, userData) == -1) return -1;
     }
 
     int bodyRecvd = alreadyRecvd;
@@ -129,7 +131,7 @@ int conn_recv(ResponseInfo *info, BodyChunkHandler handler, void *userData)
     {
         chunkLen = recv(g_conn.sockfd, chunk, sizeof(chunk), 0);
         if (chunkLen <= 0) break;
-        handler(chunk, chunkLen, userData);
+        if (handler(chunk, chunkLen, userData) == -1) return -1;
         bodyRecvd += chunkLen;
 
     }

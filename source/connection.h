@@ -20,7 +20,7 @@ typedef struct
     int contentLength;
 } ResponseInfo;
 
-typedef void (*BodyChunkHandler)(const char *data, int len, void *userData);
+typedef int (*BodyChunkHandler)(const char *data, int len, void *userData);
 
 
 int conn_init(const char *ip, unsigned int port);
