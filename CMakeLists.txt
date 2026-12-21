@@ -20,4 +20,6 @@ add_executable(httpget ${SOURCES}
         source/saveMenu.h
         source/saveMenu.c
         source/utils.h
-        source/utils.c)
+        source/utils.c
+        source/config.h
+        source/config.c)
