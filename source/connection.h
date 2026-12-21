@@ -8,8 +8,8 @@ typedef struct
 {
     int sockfd;
     conn_state_t state;
-    char server_ip[16];
-    unsigned int server_port;
+    char host[64];
+    unsigned short port;
 } connection_t;
 
 extern connection_t g_conn;
@@ -23,7 +23,7 @@ typedef struct
 typedef int (*BodyChunkHandler)(const char *data, int len, void *userData);
 
 
-int conn_init(const char *ip, unsigned int port);
+int conn_init(const char *host, unsigned short port);
 int conn_ensure_ready(void);
 void conn_close(void);
 int conn_send(const void *data, size_t len);

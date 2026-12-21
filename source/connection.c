@@ -4,6 +4,7 @@
 #include <dswifi9.h>
 #include <sys/socket.h>
 #include <string.h>
+#include <netdb.h>
 
 connection_t g_conn = { .sockfd =  -1, .state = CONN_DOWN };
 
@@ -14,7 +15,7 @@ int conn_ensure_ready(void)
 {
     if (g_conn.state == CONN_UP) return 0;
 
-    if (conn_init(g_conn.server_ip, g_conn.server_port) != 0)
+    if (conn_init(g_conn.host, g_conn.port) != 0)
     {
         iprintf("Unable to connect to server\n");
         return -1;
@@ -24,31 +25,42 @@ int conn_ensure_ready(void)
     return 0;
 }
 
-int conn_init(const char* ip, unsigned int port)
+int conn_init(const char* host, unsigned short port)
 {
-    int mySocket = socket(AF_INET, SOCK_STREAM, 0);
-    if (mySocket == -1)
+    struct sockaddr_in sain;
+    memset(&sain, 0, sizeof(sain));
+    sain.sin_family = AF_INET;
+    sain.sin_port = htons(port);
+
+    if (inet_aton(host, &sain.sin_addr) == 0)
+    {
+        iprintf("Resolving %s...\n", host);
+        struct hostent *he = gethostbyname(host);
+        if (he == NULL || he->h_addr_list[0] == NULL)
+        {
+            iprintf("Could not resolve %s\n", host);
+            return -1;
+        }
+        memcpy(&sain.sin_addr, he->h_addr_list[0], sizeof(sain.sin_addr));
+    }
+
+    int sock = socket(AF_INET, SOCK_STREAM, 0);
+    if (sock == -1)
     {
         iprintf("Socket creation failed\n");
         return -1;
     }
-    iprintf("socket created\n");
 
-    struct sockaddr_in sain;
-    sain.sin_family = AF_INET;
-    sain.sin_port = htons(port);
-    sain.sin_addr.s_addr = inet_addr(ip);
-
-
-    if (connect(mySocket, (struct sockaddr*)&sain, sizeof(sain)) == -1)
+    if (connect(sock, (struct sockaddr*)&sain, sizeof(sain)) == -1)
     {
         iprintf("Connection failed\n");
+        closesocket(sock);
         return -1;
     }
-    iprintf("Connected to server\n");
-    g_conn.sockfd = mySocket;
-    strncpy(g_conn.server_ip, ip, sizeof(g_conn.server_ip) - 1);
-    g_conn.server_ip[sizeof(g_conn.server_ip) - 1] = '\0';
+
+    g_conn.sockfd = sock;
+    snprintf(g_conn.host, sizeof(g_conn.host), "%s", host);
+    g_conn.port = port;
     g_conn.state = CONN_UP;
     return 0;
 }

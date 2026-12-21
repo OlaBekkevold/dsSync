@@ -121,13 +121,20 @@ int getSaves()
 {
     if (conn_ensure_ready() == -1) return -1;
 
-    const char *requestText =
-        "GET /saves HTTP/1.1\r\n"
-        "Host: 192.168.1.229:3000\r\n"
-        "User-Agent: DsSync\r\n\r\n";
+    char request[256];
 
-    if (conn_send(requestText, strlen(requestText)) == -1) return -1;
+    int n = sniprintf(request, sizeof(request),
+                    "GET /saves HTTP/1.1\r\n"
+                    "Host: %s:%u\r\n"
+                    "User-Agent: DsSync\r\n\r\n",
+                    g_conn.host, g_conn.port);
+    if (n < 0 || n >= (int)sizeof(request))
+    {
+        iprintf("Request too long\n");
+        return -1;
+    }
 
+    if (conn_send(request, (size_t)n) == -1) return -1;
 
     static char listBuf[2096];
     BufferSink sink = {listBuf, 0, sizeof(listBuf)};
