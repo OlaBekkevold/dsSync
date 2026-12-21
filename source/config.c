@@ -36,13 +36,10 @@ int config_save(const Config *cfg)
     return fclose(fp) == 0 ? 0 : -1;
 }
 
-static void strip_newline(char *s)
-{
-    s[strcspn(s, "\r\n")] = '\0';
-}
 
 int config_prompt(Config *cfg)
 {
+    // Extra size for port, new line and null-terminator
     char input[HOST_MAX + 8];
 
     iprintf("Server (host or host:port):\n");
@@ -50,9 +47,21 @@ int config_prompt(Config *cfg)
     char *ok = fgets(input, sizeof(input), stdin);
     if (!ok) return -1;
 
-    strip_newline(input);
+    // Check that the input fits by checking for \n
+    char *nl = strchr(input, '\n');
+    if (nl == NULL) {
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF) { }
+        iprintf("Input too long\n");
+        return -1;
+    }
+    // Strip away \n and \r characters from the input
+    *nl = '\0';
+    input[strcspn(input, "\r")] = '\0';
 
+    // Default port
     unsigned long port = 3050;
+    // Separate host and port
     char *colon = strchr(input, ':');
     if (colon)
     {
@@ -65,12 +74,19 @@ int config_prompt(Config *cfg)
             return -1;
         }
     }
-    if (input[0] == '\0') {
+
+    size_t host_len = strlen(input);
+    if (host_len == 0) {
         iprintf("Host can't be empty\n");
         return -1;
     }
+    if (host_len >= sizeof(cfg->host))
+    {
+        iprintf("Host too long\n");
+        return -1;
+    }
 
-    snprintf(cfg->host, sizeof(cfg->host), "%s", input);
+    memcpy(cfg->host, input, host_len + 1);
     cfg->port = (unsigned short)port;
     return 0;
 
