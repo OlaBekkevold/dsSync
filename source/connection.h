@@ -22,8 +22,8 @@ typedef struct
 
 typedef int (*BodyChunkHandler)(const char *data, int len, void *userData);
 
-
-int conn_init(const char *host, unsigned short port);
+void conn_set(const char* host, unsigned short port);
+int conn_init();
 int conn_ensure_ready(void);
 void conn_close(void);
 int conn_send(const void *data, size_t len);

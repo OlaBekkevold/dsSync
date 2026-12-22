@@ -63,8 +63,7 @@ int main(void)
         if (config_save(&cfg) != 0) iprintf("Could not save config\n");
     }
 
-    if (conn_init(cfg.host, cfg.port) == -1) iprintf("Press SELECT to change the server\n");
-
+    conn_set(cfg.host, cfg.port);
 
     getSaves();
 
@@ -81,7 +80,7 @@ int main(void)
             if (config_prompt(&cfg) == 0)
             {
                 config_save(&cfg);
-                conn_init(cfg.host, cfg.port);
+                conn_set(cfg.host, cfg.port);
             }
             getSaves();
             drawMenu();

@@ -11,11 +11,18 @@ connection_t g_conn = { .sockfd =  -1, .state = CONN_DOWN };
 
 // CONNECTION SETUP
 
+void conn_set(const char* host, unsigned short port)
+{
+    if (g_conn.state == CONN_UP) conn_close();
+    snprintf(g_conn.host, sizeof(g_conn.host), "%s", host);
+    g_conn.port = port;
+}
+
 int conn_ensure_ready(void)
 {
     if (g_conn.state == CONN_UP) return 0;
 
-    if (conn_init(g_conn.host, g_conn.port) != 0)
+    if (conn_init() != 0)
     {
         iprintf("Unable to connect to server\n");
         return -1;
@@ -25,20 +32,20 @@ int conn_ensure_ready(void)
     return 0;
 }
 
-int conn_init(const char* host, unsigned short port)
+int conn_init()
 {
     struct sockaddr_in sain;
     memset(&sain, 0, sizeof(sain));
     sain.sin_family = AF_INET;
-    sain.sin_port = htons(port);
+    sain.sin_port = htons(g_conn.port);
 
-    if (inet_aton(host, &sain.sin_addr) == 0)
+    if (inet_aton(g_conn.host, &sain.sin_addr) == 0)
     {
-        iprintf("Resolving %s...\n", host);
-        struct hostent *he = gethostbyname(host);
+        iprintf("Resolving %s...\n", g_conn.host);
+        struct hostent *he = gethostbyname(g_conn.host);
         if (he == NULL || he->h_addr_list[0] == NULL)
         {
-            iprintf("Could not resolve %s\n", host);
+            iprintf("Could not resolve %s\n", g_conn.host);
             return -1;
         }
         memcpy(&sain.sin_addr, he->h_addr_list[0], sizeof(sain.sin_addr));
@@ -59,8 +66,6 @@ int conn_init(const char* host, unsigned short port)
     }
 
     g_conn.sockfd = sock;
-    snprintf(g_conn.host, sizeof(g_conn.host), "%s", host);
-    g_conn.port = port;
     g_conn.state = CONN_UP;
     return 0;
 }
