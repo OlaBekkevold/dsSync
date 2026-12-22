@@ -52,3 +52,9 @@ void freeDynArray(DynArray *arrStruct)
     arrStruct->capacity = 0;
     arrStruct->size = 0;
 }
+
+// TODO: Change to an implementation that handles special keyboard presses like backspace correctly
+void on_key_press(int key)
+{
+    if (key > 0) iprintf("%c", key);
+}

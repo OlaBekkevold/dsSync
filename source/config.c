@@ -45,6 +45,7 @@ int config_prompt(Config *cfg)
     iprintf("Server (host or host:port):\n");
     keyboardShow();
     char *ok = fgets(input, sizeof(input), stdin);
+    keyboardHide();
     if (!ok) return -1;
 
     // Check that the input fits by checking for \n

@@ -25,7 +25,8 @@ int getLocalSaves();
 int main(void)
 {
     consoleDemoInit();
-    keyboardDemoInit();
+    Keyboard *kbd = keyboardDemoInit();
+    kbd->OnKeyPressed = on_key_press;
     keyboardHide();
 
     if (isDSiMode())
