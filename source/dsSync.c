@@ -1,6 +1,7 @@
 #include "connection.h"
 #include "saveMenu.h"
 #include "utils.h"
+#include "config.h"
 #include <nds.h>
 #include <stdio.h>
 #include <dswifi9.h>
@@ -24,6 +25,8 @@ int getLocalSaves();
 int main(void)
 {
     consoleDemoInit();
+    keyboardDemoInit();
+    keyboardHide();
 
     if (isDSiMode())
     {
@@ -49,10 +52,20 @@ int main(void)
     }
     iprintf("Wifi connection established\n");
 
-    // if (conn_init("192.168.1.229", 3000) == -1) return -1;
+    Config cfg = {0};
+    if (config_load(&cfg) != 0)
+    {
+        while (config_prompt(&cfg) != 0)
+        {
+            iprintf("Try again\n");
+        }
+        if (config_save(&cfg) != 0) iprintf("Could not save config\n");
+    }
+
+    if (conn_init(cfg.host, cfg.port) == -1) iprintf("Press SELECT to change the server\n");
 
 
-    getLocalSaves();
+    getSaves();
 
     drawMenu();
 
@@ -61,6 +74,17 @@ int main(void)
         int result = updateMenu();
         swiWaitForVBlank();
         int keys = keysDown();
+        if (keys & KEY_SELECT)
+        {
+            if (g_conn.state == CONN_UP) conn_close();
+            if (config_prompt(&cfg) == 0)
+            {
+                config_save(&cfg);
+                conn_init(cfg.host, cfg.port);
+            }
+            getSaves();
+            drawMenu();
+        }
         if (keys & KEY_START) break;
     }
     conn_close();
