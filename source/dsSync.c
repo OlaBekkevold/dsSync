@@ -76,7 +76,7 @@ int main(void)
         int keys = keysDown();
         if (keys & KEY_SELECT)
         {
-            if (g_conn.state == CONN_UP) conn_close();
+            conn_close();
             if (config_prompt(&cfg) == 0)
             {
                 config_save(&cfg);
@@ -163,6 +163,8 @@ int getSaves()
     static char listBuf[2096];
     BufferSink sink = {listBuf, 0, sizeof(listBuf)};
     ResponseInfo info;
+    // Make sure listBuf does not contain old data
+    listBuf[0] = '\0';
     if (conn_recv(&info, appendToBuffer, &sink) == -1)
     {
         iprintf("Error receiving response from server\n");

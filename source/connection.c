@@ -72,6 +72,7 @@ int conn_init()
 
 void conn_close(void)
 {
+    if (g_conn.state != CONN_UP) return;
     shutdown(g_conn.sockfd, 0);
     closesocket(g_conn.sockfd);
     g_conn.state = CONN_DOWN;

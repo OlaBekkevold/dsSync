@@ -6,6 +6,8 @@ static SaveMenu menu;
 
 int populateSaves(const char * const *saves, int count)
 {
+    
+    menu.currentIndex = 0;
     menu.saveCount = count;
 
     if (menu.saveCount > MAX_SAVES)
