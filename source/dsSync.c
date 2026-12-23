@@ -24,6 +24,10 @@ int getLocalSaves();
 
 int main(void)
 {
+    videoSetModeSub(MODE_0_2D);
+    vramSetBankC(VRAM_C_SUB_BG);
+    dmaFillWords(0, BG_GFX_SUB, 128 * 1024);
+
     consoleDemoInit();
     Keyboard *kbd = keyboardDemoInit();
     kbd->OnKeyPressed = on_key_press;
@@ -45,7 +49,7 @@ int main(void)
         return -1;
     }
 
-    iprintf("Initializing Wifi...");
+    iprintf("Initializing Wifi...\n");
     if (!Wifi_InitDefault(WFC_CONNECT))
     {
         iprintf("Wifi connection failed\n");
